@@ -1,78 +1,92 @@
-// Two hands reaching for each other, drawn as particles on a dot-matrix grid.
+// The Creation of Adam (Michelangelo, c. 1512), as rows of particles.
 //
-// Each hand is a set of tapered "bones" (arm, palm, fingers) in hand units,
-// with the index fingertip at the origin. They are painted on an offscreen
-// canvas, then every pixel gets a weight: bright on the silhouette's edge and
-// its lit top, dim in the interior. Sampled points snap to a grid of rows and
-// columns, so the hands read as rows of dots, like an old LED display.
+// Both hands are silhouettes drawn in a 2000 × 1293 design frame: Adam on the
+// left (a broad arm, a limp hand, fingers hanging, only the index reaching)
+// and God on the right (an arm coming in level from the edge, the index
+// pointing straight, the other fingers curled underneath). They are painted
+// on an offscreen canvas, every pixel gets a weight (bright on the lit top and
+// edges, sparse inside) and the sampled points snap to a dot-matrix grid.
 
 const canvas = document.createElement('canvas');
 const ctx = canvas.getContext('2d', { willReadFrequently: true });
 
-// [x, y, width] polylines. y points down (canvas space). Fingertip at (0, 0).
-// The left hand hangs relaxed: index finger reaching, the rest drooping.
-const LEFT = [
-  [[-40, -6.4, 3.4], [-20, -4.6, 3.1], [-7.2, -2.5, 2.5]], // arm, off-screen to the left
-  [[-7.4, -2.4, 2.6], [-5.2, -1.6, 2.5], [-3.6, -0.9, 1.9]], // back of the hand
-  [[-3.9, -1.2, 0.8], [-1.9, -0.55, 0.72], [0, 0, 0.6]], // index, reaching
-  [[-3.7, -0.6, 0.78], [-2.2, 0.3, 0.72], [-1.7, 1.45, 0.6]], // middle, drooping
-  [[-4.2, -0.2, 0.74], [-3.0, 0.95, 0.68], [-2.7, 2.0, 0.56]], // ring
-  [[-4.8, 0.2, 0.66], [-4.0, 1.3, 0.6], [-3.8, 2.15, 0.5]], // little finger
-  [[-5.6, -1.1, 0.8], [-4.2, 0.05, 0.7], [-3.1, 0.45, 0.58]], // thumb, resting under
+const FRAME_W = 2000;
+const HANDS_CY = 645; // vertical centre of the composition in the frame
+const SHIFT_X = 57; // centres the gap between the fingertips
+
+const ADAM = [
+  // arm and back of the hand: the wide dome
+  [[0, 485], [105, 443], [195, 402], [335, 402], [435, 423], [545, 443], [600, 480], [640, 515], [715, 530], [745, 565], [760, 600], [740, 640], [600, 650], [520, 640], [430, 625], [330, 620], [230, 612], [0, 640]],
+  // forearm falling away to the lower left
+  [[0, 600], [235, 600], [215, 625], [60, 770], [0, 792]],
+  // palm, sloping down to the fingers
+  [[310, 605], [625, 605], [618, 735], [530, 745], [475, 722], [395, 680], [340, 660]],
+  // middle and ring finger, hanging
+  [[528, 690], [618, 690], [614, 745], [602, 764], [538, 766], [528, 742]],
+  // little finger side, hanging
+  [[632, 600], [738, 600], [742, 700], [738, 746], [676, 748], [652, 702]],
+  // index finger, the only one reaching
+  [[722, 548], [762, 578], [792, 614], [808, 648], [820, 680], [818, 702], [786, 702], [770, 672], [754, 645], [728, 632]],
 ];
 
-// The right hand comes in from higher up with intent: index straight, the rest curled.
-const RIGHT = [
-  [[40, -9.8, 4.4], [18, -6.2, 4.0], [12, -4.2, 3.8]], // sleeve
-  [[12.5, -4.4, 3.0], [7.4, -1.9, 2.5]], // forearm
-  [[7.6, -1.8, 2.5], [5.4, -1.0, 2.4], [3.7, -0.5, 1.9]], // back of the hand
-  [[3.9, -0.7, 0.8], [1.9, -0.25, 0.72], [0, 0, 0.62]], // index, pointing
-  [[3.7, 0.0, 0.8], [2.3, 0.75, 0.72], [2.6, 1.85, 0.6]], // middle, curled
-  [[4.4, 0.35, 0.74], [3.4, 1.3, 0.68], [3.7, 2.15, 0.56]], // ring
-  [[5.2, 0.6, 0.66], [4.6, 1.45, 0.6], [4.8, 2.2, 0.5]], // little finger
-  [[5.9, 0.0, 0.78], [4.3, 1.0, 0.7], [2.9, 1.25, 0.58]], // thumb
+const GOD = [
+  // sleeve and arm, coming in level from the right edge
+  [[2000, 440], [1900, 440], [1830, 462], [1750, 485], [1675, 505], [1520, 525], [1405, 545], [1240, 565], [1200, 582], [1250, 690], [1640, 695], [1880, 695], [2000, 725]],
+  // index finger, pointing straight at Adam
+  [[1245, 566], [1160, 575], [1140, 590], [1096, 610], [1072, 630], [1080, 660], [1130, 660], [1240, 656], [1300, 650]],
+  // back of the hand
+  [[1200, 600], [1600, 600], [1632, 700], [1602, 722], [1566, 760], [1530, 786], [1230, 786], [1214, 760], [1230, 740], [1260, 716], [1285, 696]],
+  // middle and ring finger, curled under
+  [[1248, 776], [1370, 776], [1366, 830], [1356, 870], [1356, 892], [1258, 892], [1248, 860]],
+  // thumb, tucked under
+  [[1394, 784], [1462, 784], [1448, 840], [1432, 880], [1422, 892], [1394, 892]],
 ];
 
-/** Paint tapered bones as overlapping round-capped strokes. */
-function paintHand(bones, ox, oy, s) {
-  ctx.lineCap = 'round';
-  ctx.strokeStyle = '#fff';
-  for (const pts of bones) {
-    for (let k = 0; k < pts.length - 1; k++) {
-      const [x0, y0, w0] = pts[k];
-      const [x1, y1, w1] = pts[k + 1];
-      const steps = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 3));
-      for (let i = 0; i < steps; i++) {
-        const a = i / steps;
-        const b = (i + 1) / steps;
-        ctx.lineWidth = (w0 + (w1 - w0) * (a + b) * 0.5) * s;
-        ctx.beginPath();
-        ctx.moveTo(ox + (x0 + (x1 - x0) * a) * s, oy + (y0 + (y1 - y0) * a) * s);
-        ctx.lineTo(ox + (x0 + (x1 - x0) * b) * s, oy + (y0 + (y1 - y0) * b) * s);
-        ctx.stroke();
-      }
-    }
-  }
-}
+const ADAM_TIP = [818, 690];
+const GOD_TIP = [1074, 636];
 
-/** Where the two fingertips sit and how big a hand unit is, in viewport px. */
+/** Frame → viewport mapping, and where the fingertips land (viewport px). */
 export function handsLayout(W, H) {
   const portrait = W < H;
-  const s = portrait ? W * 0.04 : Math.min(W * 0.034, H * 0.074);
-  const gap = Math.max(s * 1.6, W * (portrait ? 0.05 : 0.045));
-  const cy = H * (portrait ? 0.42 : 0.44);
+  // Landscape: the whole composition fits. Portrait: zoom in and let the arms leave the screen.
+  const k = portrait ? W / 1150 : Math.min(W / FRAME_W, (H * 0.52) / 490);
+  const ox = W / 2 - (FRAME_W / 2) * k + SHIFT_X * k;
+  const oy = H * 0.41 - HANDS_CY * k;
+  const map = ([x, y]) => [ox + x * k, oy + y * k];
+  const [lx, ly] = map(ADAM_TIP);
+  const [rx, ry] = map(GOD_TIP);
   return {
-    s,
-    left: { x: W / 2 - gap / 2, y: cy - s * 0.35 },
-    right: { x: W / 2 + gap / 2, y: cy + s * 0.25 },
-    spark: { x: W / 2, y: cy - s * 0.05 },
+    k,
+    ox,
+    oy,
+    s: 40 * k, // a finger's width, as a unit for effects
+    pitch: Math.max(5, 21 * k),
+    left: { x: lx, y: ly },
+    right: { x: rx, y: ry },
+    spark: { x: (lx + rx) / 2, y: (ly + ry) / 2 },
   };
 }
 
-/**
- * Sample `count` points (viewport px, [x0,y0,x1,y1,...]) on both hands.
- * Also returns the grid pitch used, so callers can match it.
- */
+// Points on the frame's side edges continue off-screen, so arms never stop short.
+const bleed = (x) => (x <= 0 ? -1200 : x >= FRAME_W ? FRAME_W + 1200 : x);
+
+function paint(shapes, L) {
+  ctx.fillStyle = '#fff';
+  for (const poly of shapes) {
+    ctx.beginPath();
+    poly.forEach(([fx, y], i) => {
+      const x = bleed(fx);
+      const px = L.ox + x * L.k;
+      const py = L.oy + y * L.k;
+      if (i) ctx.lineTo(px, py);
+      else ctx.moveTo(px, py);
+    });
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+/** Sample `count` points (viewport px, [x0,y0,x1,y1,...]) on both hands. */
 export function sampleHands(count, W, H) {
   const L = handsLayout(W, H);
   const scale = Math.min(1, 1280 / W);
@@ -82,14 +96,14 @@ export function sampleHands(count, W, H) {
   canvas.height = ch;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  paintHand(LEFT, L.left.x, L.left.y, L.s);
-  paintHand(RIGHT, L.right.x, L.right.y, L.s);
+  paint(ADAM, L);
+  paint(GOD, L);
 
   const data = ctx.getImageData(0, 0, cw, ch).data;
   const solid = (x, y) => x >= 0 && y >= 0 && x < cw && y < ch && data[(y * cw + x) * 4 + 3] > 127;
 
-  // Weight per pixel: edges and lit tops bright, interior sparse.
-  const e = Math.max(2, Math.round(L.s * scale * 0.32));
+  // Weight per pixel: the lit top and the outline bright, the interior sparse.
+  const e = Math.max(2, Math.round(L.pitch * scale * 0.9));
   const cells = [];
   const weights = [];
   for (let y = 0; y < ch; y++) {
@@ -97,19 +111,19 @@ export function sampleHands(count, W, H) {
       if (!solid(x, y)) continue;
       const top = !solid(x, y - e);
       const edge = top || !solid(x, y + e) || !solid(x - e, y) || !solid(x + e, y);
-      const deepTop = !solid(x, y - e * 3);
+      const nearTop = !solid(x, y - e * 3);
       cells.push(y * cw + x);
-      weights.push(top ? 1 : edge ? 0.75 : deepTop ? 0.42 : 0.16);
+      weights.push(top ? 1 : edge ? 0.8 : nearTop ? 0.5 : 0.14);
     }
   }
 
   const out = new Float32Array(count * 2);
-  if (!cells.length) return { pts: out, pitch: 8 };
+  if (!cells.length) return { pts: out, layout: L };
 
-  // Dot-matrix grid: rows and columns, a little jitter so dots stay soft.
-  const pitch = Math.max(5, L.s * 0.36);
-  const jx = pitch * 0.09;
-  const jy = pitch * 0.06;
+  // Dot-matrix grid anchored to the frame, so rows line up with the drawing.
+  const { pitch, ox, oy } = L;
+  const jx = pitch * 0.07;
+  const jy = pitch * 0.05;
   let filled = 0;
   let guard = count * 80;
   while (filled < count) {
@@ -118,9 +132,12 @@ export function sampleHands(count, W, H) {
     const idx = cells[r];
     const px = ((idx % cw) + Math.random()) / scale;
     const py = (((idx / cw) | 0) + Math.random()) / scale;
-    out[filled * 2] = Math.round(px / pitch) * pitch + (Math.random() - 0.5) * 2 * jx;
-    out[filled * 2 + 1] = Math.round(py / pitch) * pitch + (Math.random() - 0.5) * 2 * jy;
+    out[filled * 2] = ox + Math.round((px - ox) / pitch) * pitch + (Math.random() - 0.5) * 2 * jx;
+    out[filled * 2 + 1] = oy + Math.round((py - oy) / pitch) * pitch + (Math.random() - 0.5) * 2 * jy;
     filled++;
   }
-  return { pts: out, pitch, layout: L };
+  return { pts: out, layout: L };
 }
+
+/** Exported for previews and tests. */
+export const CREATION = { ADAM, GOD, FRAME_W };
