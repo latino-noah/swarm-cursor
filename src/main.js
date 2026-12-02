@@ -80,6 +80,7 @@ async function boot() {
         structure,
         F.fracture(structure, ctx),
         F.website(layers.site, ctx),
+        F.hands(ctx),
         F.finale(layers.final, ctx),
       ],
       { reseed },
@@ -99,7 +100,7 @@ async function boot() {
   const fmt = (n) => n.toLocaleString('en-US');
   hud.count.textContent = fmt(swarm.count);
   swarm.onQualityChange = (n) => (hud.count.textContent = fmt(n));
-  const thresholds = [0, 1.0, 2.6, 4.2, 5.6, 8.2];
+  const thresholds = [0, 1.0, 2.6, 4.2, 5.6, 8.2, 10.4];
   let activeChapter = -1;
 
   const scroll = createScrollTimeline({

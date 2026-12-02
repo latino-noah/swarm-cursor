@@ -1,5 +1,6 @@
 import { IcosahedronGeometry, EdgesGeometry } from 'three';
 import { sampleLayer } from './sampler.js';
+import { sampleHands } from './hands.js';
 
 // A formation is a full set of N target positions (world units == CSS pixels on
 // the z = 0 plane), a per-particle arrival delay that choreographs the
@@ -228,6 +229,61 @@ export function website(layer, ctx) {
     depth: 4,
     order: (x, y) => Math.min(1, y * 0.85 + x * 0.15), // printed top-down
   });
+}
+
+/**
+ * Two hands reaching for each other across the screen, on a dot-matrix grid.
+ * Arms arrive first, fingertips last; a small spark hangs in the gap between
+ * them, and a faint thread of particles almost (but never quite) connects them.
+ */
+export function hands({ N, W, H, ambient }) {
+  const f = formation(N);
+  const perm = shuffled(N);
+  const sparkN = Math.floor(N * 0.035);
+  const threadN = Math.floor(N * 0.02);
+  const M = Math.floor(N * 0.86) - sparkN - threadN;
+  const { pts, layout } = sampleHands(M, W, H);
+  const { s, left, right, spark } = layout;
+  const sx = spark.x - W / 2;
+  const sy = H / 2 - spark.y;
+
+  for (let j = 0; j < N; j++) {
+    const p = perm[j];
+    const i3 = p * 3;
+    if (j < M) {
+      const px = pts[j * 2];
+      const py = pts[j * 2 + 1];
+      f.pos[i3] = px - W / 2;
+      f.pos[i3 + 1] = H / 2 - py;
+      f.pos[i3 + 2] = gauss() * 5;
+      // Outside in: arms first, the reaching fingers last.
+      const reach = 1 - Math.min(1, Math.abs(px - W / 2) / (W / 2));
+      f.delay[p] = reach * 0.75 + Math.random() * 0.25;
+    } else if (j < M + sparkN) {
+      // The spark: a tight, deep glow between the fingertips.
+      const r = Math.pow(Math.random(), 2.2) * s * 0.55;
+      const a = Math.random() * TAU;
+      const u = Math.random() * 2 - 1;
+      const q = Math.sqrt(1 - u * u);
+      f.pos[i3] = sx + Math.cos(a) * q * r;
+      f.pos[i3 + 1] = sy + u * r;
+      f.pos[i3 + 2] = Math.sin(a) * q * r;
+      f.delay[p] = 0.85 + Math.random() * 0.15;
+    } else if (j < M + sparkN + threadN) {
+      // A thread from fingertip to fingertip, thinning out where they nearly meet.
+      const t = Math.random();
+      const x0 = left.x - W / 2, y0 = H / 2 - left.y;
+      const x1 = right.x - W / 2, y1 = H / 2 - right.y;
+      const spread = s * 0.22 * (1 - Math.sin(Math.PI * t) * 0.7);
+      f.pos[i3] = x0 + (x1 - x0) * t + gauss() * spread * 0.4;
+      f.pos[i3 + 1] = y0 + (y1 - y0) * t + Math.sin(Math.PI * t) * s * 0.12 + gauss() * spread;
+      f.pos[i3 + 2] = gauss() * spread * 2;
+      f.delay[p] = 0.9 + Math.random() * 0.1;
+    } else fillAmbient(f, p, ambient);
+  }
+  // A slight parallax tilt with the cursor, as if the scene had depth.
+  f.rot = (t, mx, my) => [-my * 0.09 + Math.sin(t * 0.3) * 0.015, mx * 0.14, 0];
+  return f;
 }
 
 export function finale(layer, ctx) {

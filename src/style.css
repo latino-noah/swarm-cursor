@@ -269,7 +269,7 @@ em {
 #track {
   position: relative;
   z-index: -1;
-  height: 1000vh;
+  height: 1220vh;
 }
 
 .layer {
@@ -417,6 +417,25 @@ em {
   justify-content: center;
   text-align: center;
   padding-bottom: 72px;
+}
+
+/* Connection: text sits under the reaching hands */
+
+.layer--hands {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  padding-bottom: 12vh;
+}
+
+.layer--hands .display {
+  font-size: clamp(34px, 4.6vw, 76px);
+}
+
+.layer--hands .body {
+  margin-top: 20px;
 }
 
 /* ───────── Constructed website ───────── */

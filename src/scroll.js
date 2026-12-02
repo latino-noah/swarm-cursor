@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 // Chapter anchors on the master timeline (in timeline seconds == 100vh of scroll).
-export const CHAPTERS = [0, 1.85, 3.6, 4.85, 6.95, 9.7];
+export const CHAPTERS = [0, 1.85, 3.6, 4.85, 6.95, 9.2, 11.9];
 
 const lines = (layer) => layer.querySelectorAll('.reveal-line > span');
 
@@ -71,23 +71,31 @@ export function createScrollTimeline({ swarm, layers, onUpdate }) {
   );
   tl.to(stage, { opacity: 0.5, duration: 0.6 }, 6.1);
 
-  // 05 → 06 · Everything converges on the final composition
+  // 05 → 06 · The site dissolves; two hands reach for each other
   tl.to(texts, { opacity: 0, filter: 'blur(12px)', duration: 0.35, stagger: { each: 0.015, from: 'end' } }, 7.45);
   tl.to(solids, { clipPath: 'inset(100% 0% 0% 0% round 14px)', duration: 0.45, stagger: { each: 0.03, from: 'end' }, ease: 'power2.in' }, 7.5);
   tl.to(stage, { opacity: 1, duration: 0.5 }, 7.5);
   hide(site, 8.05);
-  morph(6, 7.6, 1.5);
-  show(layers.final, 8.5);
-  linesIn(layers.final, 8.5);
+  morph(6, 7.6, 1.6);
+  show(layers.hands, 8.5);
+  linesIn(layers.hands, 8.5);
+  tl.to(root, { '--glow': 0.1, duration: 0.8 }, 8.8);
+
+  // 06 → 07 · Everything converges on the final composition
+  linesOut(layers.hands, 9.8);
+  morph(7, 9.85, 1.5);
+  hide(layers.hands, 10.3);
+  show(layers.final, 10.75);
+  linesIn(layers.final, 10.75);
   const cta = layers.final.querySelector('.final__cta');
   tl.fromTo(
     [...cta.children, layers.final.querySelector('.final__replay'), layers.final.querySelector('.final__foot')],
     { opacity: 0, filter: 'blur(8px)' },
     { opacity: 1, filter: 'blur(0px)', duration: 0.5, stagger: 0.08, immediateRender: true },
-    8.95,
+    11.2,
   );
-  tl.to(root, { '--glow': 0.16, duration: 1.2 }, 8.3);
-  tl.set({}, {}, 10.2); // hold the ending
+  tl.to(root, { '--glow': 0.16, duration: 1.2 }, 10.55);
+  tl.set({}, {}, 12.45); // hold the ending
 
   const st = ScrollTrigger.create({
     trigger: '#track',
@@ -101,7 +109,7 @@ export function createScrollTimeline({ swarm, layers, onUpdate }) {
   // Final CTA becomes clickable only once it exists.
   const finalLive = ScrollTrigger.create({
     trigger: '#track',
-    start: () => st.start + (st.end - st.start) * (9.1 / tl.duration()),
+    start: () => st.start + (st.end - st.start) * (11.35 / tl.duration()),
     end: 'bottom bottom',
     toggleClass: { targets: layers.final, className: 'is-interactive' },
   });

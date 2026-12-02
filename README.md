@@ -18,7 +18,8 @@ npm run build && npm run preview
 | `src/main.js` | Capability and device tiering, font loading, cursor, HUD, nav, resize, teardown (HMR-safe). |
 | `src/scroll.js` | **One** scrubbed GSAP master timeline drives `swarm.state.s` (formation index), particle opacity and all DOM choreography, so the chapters play as one continuous animation. |
 | `src/swarm/Swarm.js` | CPU-integrated particle sim on a dynamic `BufferGeometry`: spring to the blended target, staggered per-particle arrival, mid-flight flow field and depth swing, cursor forces, adaptive quality. |
-| `src/swarm/formations.js` | Target generators: spawn shell, hero text, nebula, geodesic structure, fracture, website, finale with orbit ring. |
+| `src/swarm/formations.js` | Target generators: spawn shell, hero text, nebula, geodesic structure, fracture, website, reaching hands, finale with orbit ring. |
+| `src/swarm/hands.js` | Two hands reaching for each other, painted from tapered "bones" and sampled onto a dot-matrix grid (bright edges, sparse interior). |
 | `src/swarm/sampler.js` | Redraws every `[data-swarm]` element at its **real CSS layout rect** on an offscreen canvas and samples points by alpha. Particle targets therefore match the HTML exactly at every breakpoint. |
 | `src/swarm/shaders.js` | Point sprites with depth of field (circle of confusion grows, softens and fades), twinkle, and an ember tint by velocity. |
 
