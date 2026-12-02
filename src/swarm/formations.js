@@ -239,7 +239,7 @@ export function hands({ N, W, H, ambient }) {
   const f = formation(N);
   const perm = shuffled(N);
   const sparkN = Math.floor(N * 0.012);
-  const M = Math.floor(N * 0.86) - sparkN;
+  const M = Math.floor(N * 0.9) - sparkN;
   const { pts, layout } = sampleHands(M, W, H);
   const { s, spark } = layout;
   const sx = spark.x - W / 2;

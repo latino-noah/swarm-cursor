@@ -19,7 +19,7 @@ npm run build && npm run preview
 | `src/scroll.js` | **One** scrubbed GSAP master timeline drives `swarm.state.s` (formation index), particle opacity and all DOM choreography, so the chapters play as one continuous animation. |
 | `src/swarm/Swarm.js` | CPU-integrated particle sim on a dynamic `BufferGeometry`: spring to the blended target, staggered per-particle arrival, mid-flight flow field and depth swing, cursor forces, adaptive quality. |
 | `src/swarm/formations.js` | Target generators: spawn shell, hero text, nebula, geodesic structure, fracture, website, Creation of Adam, finale with orbit ring. |
-| `src/swarm/hands.js` | The Creation of Adam: both hands as silhouettes in a 2000 × 1293 frame, sampled onto a dot-matrix grid (bright edges, sparse interior). |
+| `src/swarm/hands.js` + `creation-map.png` | The Creation of Adam: a small blurred density map of both hands (480 × 270). Each dot-matrix grid cell gets particles in proportion to its brightness, so silhouettes, fingers and shading read clearly. |
 | `src/swarm/sampler.js` | Redraws every `[data-swarm]` element at its **real CSS layout rect** on an offscreen canvas and samples points by alpha. Particle targets therefore match the HTML exactly at every breakpoint. |
 | `src/swarm/shaders.js` | Point sprites with depth of field (circle of confusion grows, softens and fades), twinkle, and an ember tint by velocity. |
 

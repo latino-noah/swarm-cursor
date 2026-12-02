@@ -1,5 +1,6 @@
 import { Swarm } from './swarm/Swarm.js';
 import * as F from './swarm/formations.js';
+import { handsReady } from './swarm/hands.js';
 import { createScrollTimeline, CHAPTERS, gsap, ScrollTrigger } from './scroll.js';
 
 const root = document.documentElement;
@@ -67,7 +68,7 @@ async function boot() {
   let H = window.innerHeight;
   swarm.resize(W, H, Math.min(window.devicePixelRatio || 1, dprCap));
 
-  await loadFonts();
+  await Promise.all([loadFonts(), handsReady]);
 
   const build = (reseed) => {
     const ctx = { N: swarm.N, W, H, ambient: F.makeAmbient(swarm.N, W, H) };
