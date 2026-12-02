@@ -531,9 +531,9 @@ em {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 62% 58%, #ffd2b0 0 9%, var(--accent) 22%, rgba(255, 90, 54, 0.15) 46%, transparent 62%),
-    repeating-linear-gradient(180deg, transparent 0 10px, rgba(0, 0, 0, 0.55) 10px 13px),
-    linear-gradient(180deg, #121019, #2b1a22 60%, #0b0b10);
+    linear-gradient(180deg, transparent 55%, rgba(0, 0, 0, 0.55)),
+    url("../foto's/gallery-15.jpeg") center 30% / cover no-repeat,
+    #121019;
 }
 
 .site__image figcaption {
